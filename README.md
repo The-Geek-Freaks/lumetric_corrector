@@ -33,6 +33,7 @@
 - [🔧 Troubleshooting](#-troubleshooting)
 - [🧑‍💻 Development](#-development)
 - [📝 Changelog](#-changelog)
+- [☕ Donate](#-donate)
 - [📄 License](#-license)
 
 ## ✨ Key Features
@@ -190,6 +191,14 @@ uv run python dev/effect_to_hlsl.py --from-lua lumetric_corrector.lua
 See [CHANGELOG.md](./CHANGELOG.md) for all versions.
 
 **3.0.0 highlights**: all tone controls in the UI, working 3D LUTs (`.cube` and `.png`) on every platform, 47 presets that actually apply, film grain is back, look files, PNG LUT export, bilingual tooltips, faithful LUT export, many math and stability fixes.
+
+## ☕ Donate
+
+Lumetric Corrector is free and open source. If it saves you time, you can support further development:
+
+- [Ko-fi](https://ko-fi.com/thegeekfreaks)
+- [PayPal](https://thegeekfreaks.de/spenden-2/)
+- [YouTube channel membership](https://www.youtube.com/channel/UCFWYwf9rNEnL3mmNSNXSL3Q/join)
 
 ## 📄 License
 This project is licensed under the GNU General Public License v3.0 — see the LICENSE file for details.
