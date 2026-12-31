@@ -61,3 +61,24 @@ jobs:
         run: python dev/rig/run_desktop.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_live_check.py --host 127.0.0.1 --port 4460
       - name: Dialog check in OBS Studio
         run: python dev/rig/run_desktop.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_dialog_check.py
+
+  macos:
+    name: macOS, OBS Studio on OpenGL
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: pip install obsws-python pillow
+      - name: Get OBS Studio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo obsproject/obs-studio --pattern "OBS-Studio-*-macOS-Apple.dmg" --dir obs-dl
+          hdiutil attach obs-dl/*.dmg -nobrowse -mountpoint /Volumes/OBS
+      - name: Rendering check in OBS Studio
+        run: python dev/rig/run_desktop.py --obs /Volumes/OBS/OBS.app --overwrite-config --scripts lumetric_corrector.lua dev/tests/obs_live_check.py --host 127.0.0.1 --port 4460
+      - name: Dialog check in OBS Studio
+        run: python dev/rig/run_desktop.py --obs /Volumes/OBS/OBS.app --overwrite-config --scripts lumetric_corrector.lua dev/tests/obs_dialog_check.py
