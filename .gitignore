@@ -42,3 +42,7 @@ MANIFEST
 # Test artifacts
 dev/tests/out/
 dev/tests/__pycache__/
+
+# portable OBS used by the Windows CI job
+obs-dl/
+obs-portable/

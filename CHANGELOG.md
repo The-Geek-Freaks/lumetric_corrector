@@ -5,10 +5,14 @@ All notable changes to the Lumetric Corrector project will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.1] - 2026-12-31
 
 ### Fixed
-- **OBS crash when adding the filter on Windows accounts with non-ASCII user names** (e.g. `C:\Users\José`): `os.getenv("USERPROFILE")` returns ANSI-codepage bytes, which are not valid UTF-8. The path was stored as a default setting, and obs-websocket threw while serializing the filter settings to JSON. Default export paths now fall back to the OBS config folder when the profile path is not valid UTF-8.
+- **Sliders changed after choosing a preset were reset every time the filter dialog was opened.** OBS calls the preset callback whenever it builds the properties, not only when a preset is picked. The preset is now applied once, when the selection changes; "Apply preset again" still restores it on purpose. Scenes saved with 3.0.0 keep their changed sliders.
+- **OBS crash when adding the filter on Windows accounts with non-ASCII user names** (e.g. `C:\Users\José`): `os.getenv("USERPROFILE")` returns ANSI-codepage bytes, which are not valid UTF-8. The path was stored as a default setting, and obs-websocket threw while serializing the filter settings to JSON. Default export paths now fall back to the OBS config folder when the profile path is not valid UTF-8. Thanks to [@Ectorsi](https://github.com/Ectorsi) for the analysis, the fix and the tests ([#9](https://github.com/The-Geek-Freaks/lumetric_corrector/issues/9), [#10](https://github.com/The-Geek-Freaks/lumetric_corrector/pull/10)).
+
+### Changed
+- The test-suite runs on Linux and macOS as well (two cache tests used the Windows-only `dir` command), and `dev/rig` starts a headless OBS Studio in a container to check the filter and its dialog on OpenGL, the renderer OBS uses on Linux and macOS.
 
 ## [3.0.0] - 2026-09-13
 

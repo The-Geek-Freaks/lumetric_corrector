@@ -33,7 +33,7 @@ creates a temporary colour source + filter and compares GPU screenshots.
 ## 4. Offline checks
 - `dev/run_lua.py dev/tests/test_script.lua`: whole script against `mock_obslua.lua`
   (the mock enforces rule 2 in `obs_source_process_filter_end`).
-- `dev/effect_to_hlsl.py --from-lua lumetric_corrector.lua`: fxc compile of the
+- `dev/effect_to_hlsl.py lumetric_corrector.lua`: fxc compile of the
   embedded effect (vs_4_0/ps_4_0). fxc assigns texture/sampler registers in
   declaration order, matching libobs.
 - Module sources live in `dev/lua/`; `dev/inline_modules.py` copies them into the

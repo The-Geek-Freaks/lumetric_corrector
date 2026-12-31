@@ -2,6 +2,14 @@
 -- Run:  uv run --with lupa python dev/run_lua.py dev/tests/test_script.lua
 local mock = require("mock_obslua")
 
+-- Zahl der Dateien in einem Ordner (Windows und POSIX)
+local function count_files(dir)
+    local cmd = package.config:sub(1, 1) == "\\" and ('dir /b "' .. dir:gsub("/", "\\") .. '"') or ('ls -1 "' .. dir .. '"')
+    local n = 0
+    for _ in io.popen(cmd):lines() do n = n + 1 end
+    return n
+end
+
 local HERE = debug.getinfo(1, "S").source:sub(2):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local ROOT = HERE:match("^(.*)/dev/tests$") or (HERE .. "/../..")
 local SCRIPT = ROOT .. "/lumetric_corrector.lua"
@@ -197,6 +205,21 @@ check(near(settings.values.grain_amount, 0), "previous grain reset by preset")
 settings.values.preset_select = "separator_cat_style"
 check(preset_list.modified(props, preset_list, settings) == false, "separator selection ignored")
 check(near(data.v.sh_r, 0.25), "separator does not reset values")
+-- OBS feuert den Callback bei jedem Aufbau der Eigenschaften: verstellte Regler bleiben
+settings.values.preset_select = "teal_orange"
+preset_list.modified(props, preset_list, settings)
+settings.values.contrast = 0.55
+mock.obs_source_update(source, nil)
+check(preset_list.modified(props, preset_list, settings) == false and near(settings.values.contrast, 0.55),
+    "building the properties again keeps sliders changed after a preset")
+do
+    local _, data_old, set_old = mock.create_filter({ preset_select = "teal_orange", contrast = 0.55 })
+    local props_old = info.get_properties(data_old)
+    local list_old = mock.obs_properties_get(props_old, "preset_select")
+    check(list_old.modified(props_old, list_old, set_old) == false and near(set_old.values.contrast, 0.55),
+        "a scene saved by 3.0.0 keeps its changed sliders")
+    info.destroy(data_old)
+end
 -- Reset-Button
 local reset_btn = mock.obs_properties_get(props, "reset_button")
 check(reset_btn.callback() == true, "reset button refreshes")
@@ -345,13 +368,13 @@ else
     lut = assert(H.cube_lut.parse_cube(assert(io.open(cube_out, "rb")):read("*a")))
     check(near(lut.data[((0 * n + 0) * n + 16) * 3 + 1], 0.5, 1e-5), "identity LUT baked into export keeps values")
     -- Cache: same content under a new name hits the cache (no new atlas files), changed content misses
-    local before_files = #(function() local t = {} for f in io.popen('dir /b "' .. (H.lut_cache_dir():gsub("/", "\\")) .. '"'):lines() do t[#t + 1] = f end return t end)()
+    local before_files = count_files(H.lut_cache_dir())
     local copy = OUT .. "/identity3_copy.cube"
     do local fh = assert(io.open(copy, "wb")); fh:write(assert(io.open(fixture, "rb")):read("*a")); fh:close() end
     settings.values.lut_path = copy
     mock.obs_source_update(source, nil)
     info.video_render(data)
-    local after_files = #(function() local t = {} for f in io.popen('dir /b "' .. (H.lut_cache_dir():gsub("/", "\\")) .. '"'):lines() do t[#t + 1] = f end return t end)()
+    local after_files = count_files(H.lut_cache_dir())
     check(data.lut ~= nil and after_files == before_files + 2, "different path with same content gets its own cache entry (path is part of the key)")
     do local fh = assert(io.open(copy, "ab")); fh:write("\n# changed\n"); fh:close() end
     settings.values.lut_path = ""
@@ -359,7 +382,7 @@ else
     settings.values.lut_path = copy
     mock.obs_source_update(source, nil)
     info.video_render(data)
-    local after_files2 = #(function() local t = {} for f in io.popen('dir /b "' .. (H.lut_cache_dir():gsub("/", "\\")) .. '"'):lines() do t[#t + 1] = f end return t end)()
+    local after_files2 = count_files(H.lut_cache_dir())
     check(data.lut ~= nil and after_files2 == after_files + 2, "changed content invalidates the cache")
     settings.values.lut_path = fixture
     mock.obs_source_update(source, nil)

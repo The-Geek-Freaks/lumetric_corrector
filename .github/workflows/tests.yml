@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux, OBS Studio on OpenGL
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the OBS test rig
+        run: docker build -t obs-rig dev/rig
+      - name: Offline tests (test_script.lua)
+        run: docker run --rm -v "$PWD":/work obs-rig --shell python3 dev/run_lua.py dev/tests/test_script.lua
+      - name: Offline tests (test_cube_lut.lua)
+        run: docker run --rm -v "$PWD":/work obs-rig --shell python3 dev/run_lua.py dev/tests/test_cube_lut.lua
+      - name: Offline tests (test_grade_pixel.lua)
+        run: docker run --rm -v "$PWD":/work obs-rig --shell python3 dev/run_lua.py dev/tests/test_grade_pixel.lua
+      - name: Offline tests (test_png_encoder.lua)
+        run: docker run --rm -v "$PWD":/work obs-rig --shell python3 dev/run_lua.py dev/tests/test_png_encoder.lua
+      - name: Rendering check in OBS Studio
+        run: docker run --rm -e RIG_SCRIPTS=lumetric_corrector.lua -v "$PWD":/work obs-rig dev/tests/obs_live_check.py --host 127.0.0.1 --port 4455
+      - name: Dialog check in OBS Studio
+        run: docker run --rm -e RIG_SCRIPTS=lumetric_corrector.lua -v "$PWD":/work obs-rig dev/tests/obs_dialog_check.py
+
+  windows:
+    name: Windows, OBS Studio on Direct3D 11
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: pip install lupa obsws-python pillow
+      - name: Offline tests (test_script.lua)
+        run: python dev/run_lua.py dev/tests/test_script.lua
+      - name: Offline tests (test_cube_lut.lua)
+        run: python dev/run_lua.py dev/tests/test_cube_lut.lua
+      - name: Offline tests (test_grade_pixel.lua)
+        run: python dev/run_lua.py dev/tests/test_grade_pixel.lua
+      - name: Offline tests (test_png_encoder.lua)
+        run: python dev/run_lua.py dev/tests/test_png_encoder.lua
+      - name: Compile the shader with the Direct3D compiler
+        run: python dev/effect_to_hlsl.py lumetric_corrector.lua
+      - name: Get a portable OBS Studio
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo obsproject/obs-studio --pattern "OBS-Studio-*-Windows-x64.zip" --dir obs-dl
+          Expand-Archive (Get-ChildItem obs-dl\*.zip | Select-Object -First 1).FullName -DestinationPath obs-portable
+          New-Item obs-portable\portable_mode.txt -ItemType File | Out-Null
+      - name: Rendering check in OBS Studio
+        run: python dev/rig/run_windows.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_live_check.py --host 127.0.0.1 --port 4460
+      - name: Dialog check in OBS Studio
+        run: python dev/rig/run_windows.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_dialog_check.py

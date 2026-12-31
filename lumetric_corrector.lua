@@ -3,14 +3,14 @@
   Farbkorrektur und Color Grading inspiriert von Adobe Lumetri Color
 
   Autor:   TheGeekFreaks
-  Version: 3.0.0
+  Version: 3.0.1
   Lizenz:  GPLv3
   Quelle:  https://github.com/The-Geek-Freaks/lumetric_corrector
 ]]
 
 local obs = obslua
 
-local VERSION = "3.0.0"
+local VERSION = "3.0.1"
 local DEBUG = false
 
 -- ---------------------------------------------------------------------------
@@ -1795,6 +1795,7 @@ local function reset_settings(settings)
     obs.obs_data_set_bool(settings, "enable_mask", false)
     obs.obs_data_set_double(settings, "mask_shape", 1.0)
     obs.obs_data_set_string(settings, "preset_select", "")
+    obs.obs_data_set_string(settings, "preset_applied", "")
 end
 
 -- ---------------------------------------------------------------------------
@@ -1816,6 +1817,7 @@ source_info.get_defaults = function(settings)
     obs.obs_data_set_default_bool(settings, "enable_mask", false)
     obs.obs_data_set_default_double(settings, "mask_shape", 1.0)
     obs.obs_data_set_default_string(settings, "preset_select", "")
+    obs.obs_data_set_default_string(settings, "preset_applied", "")
     obs.obs_data_set_default_string(settings, "lut_path", "")
     obs.obs_data_set_default_string(settings, "lut_export_path", default_documents_path("lumetric_look.cube"))
     obs.obs_data_set_default_string(settings, "look_export_path", default_documents_path("lumetric_look.json"))
@@ -2061,6 +2063,13 @@ source_info.create = function(settings, source)
     data.v.enable_mask = false
     data.v.mask_shape = 1.0
 
+    -- Szenen aus 3.0.0 kennen "preset_applied" noch nicht: die dort gewählte
+    -- Voreinstellung gilt als bereits angewendet, verstellte Regler bleiben.
+    if obs.obs_data_has_user_value(settings, "preset_select") and
+       not obs.obs_data_has_user_value(settings, "preset_applied") then
+        obs.obs_data_set_string(settings, "preset_applied", obs.obs_data_get_string(settings, "preset_select"))
+    end
+
     -- Shader und LUT-Textur entstehen beim ersten Rendern (siehe ensure_effect).
     source_info.update(data, settings)
     return data
@@ -2117,8 +2126,15 @@ source_info.get_properties = function(data)
             obs.obs_property_list_add_string(preset_list, preset_name(preset.id), preset.id)
         end
     end
+    -- OBS ruft diesen Callback bei jedem Aufbau der Eigenschaften auf (zum Beispiel
+    -- beim Öffnen des Filterdialogs), nicht nur bei einer neuen Auswahl. Das Preset
+    -- wird deshalb nur angewendet, wenn sich die Auswahl geändert hat; sonst gingen
+    -- danach verstellte Regler bei jedem Öffnen verloren.
     obs.obs_property_set_modified_callback(preset_list, function(_, _, settings)
-        local preset = PRESET_BY_ID[obs.obs_data_get_string(settings, "preset_select")]
+        local id = obs.obs_data_get_string(settings, "preset_select")
+        if id == obs.obs_data_get_string(settings, "preset_applied") then return false end
+        obs.obs_data_set_string(settings, "preset_applied", id)
+        local preset = PRESET_BY_ID[id]
         if not preset then return false end
         apply_preset_to_settings(settings, preset)
         if data and data.source then obs.obs_source_update(data.source, nil) end
