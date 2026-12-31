@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OBS crash when adding the filter on Windows accounts with non-ASCII user names** (e.g. `C:\Users\José`): `os.getenv("USERPROFILE")` returns ANSI-codepage bytes, which are not valid UTF-8. The path was stored as a default setting, and obs-websocket threw while serializing the filter settings to JSON. Default export paths now fall back to the OBS config folder when the profile path is not valid UTF-8. Thanks to [@Ectorsi](https://github.com/Ectorsi) for the analysis, the fix and the tests ([#9](https://github.com/The-Geek-Freaks/lumetric_corrector/issues/9), [#10](https://github.com/The-Geek-Freaks/lumetric_corrector/pull/10)).
 
 ### Changed
-- The test-suite runs on Linux and macOS as well (two cache tests used the Windows-only `dir` command), and `dev/rig` starts a headless OBS Studio in a container to check the filter and its dialog on OpenGL, the renderer OBS uses on Linux and macOS.
+- The test-suite runs on Linux and macOS as well (two cache tests used the Windows-only `dir` command), and the filter and its dialog are now checked inside a real OBS Studio for every push: on Linux (OpenGL, headless in a container, `dev/rig`), Windows (Direct3D 11) and macOS (OpenGL).
 
 ## [3.0.0] - 2026-09-13
 

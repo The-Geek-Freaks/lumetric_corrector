@@ -21,7 +21,7 @@
 
 > **Independent third-party script.** Lumetric Corrector is not part of OBS Studio and is not developed by, affiliated with or endorsed by the OBS Project. "OBS" and the OBS logo are trademarks of the OBS Project and are not used in this project's branding.
 >
-> **AI disclosure** (as required by the [OBS Forum Resource and IP Policy](https://obsproject.com/forum/threads/forum-resource-and-ip-policy.178569/)): this project was built with AI coding assistants operated and directed by the maintainer. Version 3.0.0 was developed with substantial assistance from Anthropic Claude (Lua code, the effect shader, the test tooling in `dev/` and documentation drafts); earlier versions used OpenAI Codex for individual fixes. The maintainer reviewed the changes and verified them with the automated test-suite and manual tests in OBS Studio 32.1.2 before release. Version 3.0.1 (again with Claude) was verified with the automated tests only; they now also run the filter inside a real OBS Studio on Linux (OpenGL) and Windows (Direct3D 11) for every push. Bug reports are welcome on the [issue tracker](https://github.com/The-Geek-Freaks/lumetric_corrector/issues).
+> **AI disclosure** (as required by the [OBS Forum Resource and IP Policy](https://obsproject.com/forum/threads/forum-resource-and-ip-policy.178569/)): this project was built with AI coding assistants operated and directed by the maintainer. Version 3.0.0 was developed with substantial assistance from Anthropic Claude (Lua code, the effect shader, the test tooling in `dev/` and documentation drafts); earlier versions used OpenAI Codex for individual fixes. The maintainer reviewed the changes and verified them with the automated test-suite and manual tests in OBS Studio 32.1.2 before release. Version 3.0.1 (again with Claude) was verified with the automated tests only; they now also run the filter inside a real OBS Studio on Windows (Direct3D 11), Linux and macOS (OpenGL) for every push. Bug reports are welcome on the [issue tracker](https://github.com/The-Geek-Freaks/lumetric_corrector/issues).
 
 ## 📑 Table of Contents
 - [✨ Key Features](#-key-features)
@@ -185,7 +185,7 @@ uv run --with lupa python dev/run_lua.py dev/tests/test_grade_pixel.lua
 uv run python dev/effect_to_hlsl.py lumetric_corrector.lua
 ```
 
-The filter can also be run inside a real OBS Studio: `dev/rig` builds a container with a headless OBS on OpenGL (the renderer of OBS on Linux and macOS), and `dev/rig/run_desktop.py` uses a portable OBS on Direct3D 11. [GitHub Actions](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml) runs both for every push.
+The filter can also be run inside a real OBS Studio: `dev/rig` builds a container with a headless OBS on OpenGL (the renderer of OBS on Linux and macOS), and `dev/rig/run_desktop.py` uses a portable OBS on Direct3D 11 or an OBS.app on macOS. [GitHub Actions](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml) runs both for every push.
 
 ```bash
 docker build -t obs-rig dev/rig
