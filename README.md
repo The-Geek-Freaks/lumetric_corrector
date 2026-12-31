@@ -185,7 +185,7 @@ uv run --with lupa python dev/run_lua.py dev/tests/test_grade_pixel.lua
 uv run python dev/effect_to_hlsl.py lumetric_corrector.lua
 ```
 
-The filter can also be run inside a real OBS Studio: `dev/rig` builds a container with a headless OBS on OpenGL (the renderer of OBS on Linux and macOS), and `dev/rig/run_windows.py` uses a portable OBS on Direct3D 11. [GitHub Actions](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml) runs both for every push.
+The filter can also be run inside a real OBS Studio: `dev/rig` builds a container with a headless OBS on OpenGL (the renderer of OBS on Linux and macOS), and `dev/rig/run_desktop.py` uses a portable OBS on Direct3D 11. [GitHub Actions](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml) runs both for every push.
 
 ```bash
 docker build -t obs-rig dev/rig

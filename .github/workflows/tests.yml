@@ -58,6 +58,6 @@ jobs:
           Expand-Archive (Get-ChildItem obs-dl\*.zip | Select-Object -First 1).FullName -DestinationPath obs-portable
           New-Item obs-portable\portable_mode.txt -ItemType File | Out-Null
       - name: Rendering check in OBS Studio
-        run: python dev/rig/run_windows.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_live_check.py --host 127.0.0.1 --port 4460
+        run: python dev/rig/run_desktop.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_live_check.py --host 127.0.0.1 --port 4460
       - name: Dialog check in OBS Studio
-        run: python dev/rig/run_windows.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_dialog_check.py
+        run: python dev/rig/run_desktop.py --obs obs-portable --scripts lumetric_corrector.lua dev/tests/obs_dialog_check.py
