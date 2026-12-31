@@ -4,7 +4,8 @@
   <p>For streamers, content creators and videographers who want cinematic color without leaving OBS.</p>
 
   ![Downloads](https://img.shields.io/github/downloads/The-Geek-Freaks/lumetric_corrector/total)
-  ![Version](https://img.shields.io/badge/Version-3.0.0-blue)
+  ![Version](https://img.shields.io/badge/Version-3.0.1-blue)
+  [![Tests](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml/badge.svg)](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml)
   ![OBS-Lua](https://img.shields.io/badge/OBS--Lua-Compatible-green.svg)
   ![OBS](https://img.shields.io/badge/OBS-30.0+-purple.svg)
   ![Windows](https://img.shields.io/badge/Windows-10%2F11-blue)
@@ -20,7 +21,7 @@
 
 > **Independent third-party script.** Lumetric Corrector is not part of OBS Studio and is not developed by, affiliated with or endorsed by the OBS Project. "OBS" and the OBS logo are trademarks of the OBS Project and are not used in this project's branding.
 >
-> **AI disclosure** (as required by the [OBS Forum Resource and IP Policy](https://obsproject.com/forum/threads/forum-resource-and-ip-policy.178569/)): this project was built with AI coding assistants operated and directed by the maintainer. Version 3.0.0 was developed with substantial assistance from Anthropic Claude (Lua code, the effect shader, the test tooling in `dev/` and documentation drafts); earlier versions used OpenAI Codex for individual fixes. The maintainer reviewed the changes and verified them with the automated test-suite and manual tests in OBS Studio 32.1.2 before release. Bug reports are welcome on the [issue tracker](https://github.com/The-Geek-Freaks/lumetric_corrector/issues).
+> **AI disclosure** (as required by the [OBS Forum Resource and IP Policy](https://obsproject.com/forum/threads/forum-resource-and-ip-policy.178569/)): this project was built with AI coding assistants operated and directed by the maintainer. Version 3.0.0 was developed with substantial assistance from Anthropic Claude (Lua code, the effect shader, the test tooling in `dev/` and documentation drafts); earlier versions used OpenAI Codex for individual fixes. The maintainer reviewed the changes and verified them with the automated test-suite and manual tests in OBS Studio 32.1.2 before release. Version 3.0.1 (again with Claude) was verified with the automated tests only; they now also run the filter inside a real OBS Studio on Linux (OpenGL) and Windows (Direct3D 11) for every push. Bug reports are welcome on the [issue tracker](https://github.com/The-Geek-Freaks/lumetric_corrector/issues).
 
 ## 📑 Table of Contents
 - [✨ Key Features](#-key-features)
@@ -181,7 +182,15 @@ uv run --with lupa python dev/run_lua.py dev/tests/test_cube_lut.lua
 uv run --with lupa python dev/run_lua.py dev/tests/test_grade_pixel.lua
 
 # Compile the embedded effect with the Windows HLSL compiler (fxc)
-uv run python dev/effect_to_hlsl.py --from-lua lumetric_corrector.lua
+uv run python dev/effect_to_hlsl.py lumetric_corrector.lua
+```
+
+The filter can also be run inside a real OBS Studio: `dev/rig` builds a container with a headless OBS on OpenGL (the renderer of OBS on Linux and macOS), and `dev/rig/run_windows.py` uses a portable OBS on Direct3D 11. [GitHub Actions](https://github.com/The-Geek-Freaks/lumetric_corrector/actions/workflows/tests.yml) runs both for every push.
+
+```bash
+docker build -t obs-rig dev/rig
+docker run --rm -e RIG_SCRIPTS=lumetric_corrector.lua -v "$PWD":/work obs-rig dev/tests/obs_live_check.py --host 127.0.0.1 --port 4455
+docker run --rm -e RIG_SCRIPTS=lumetric_corrector.lua -v "$PWD":/work obs-rig dev/tests/obs_dialog_check.py
 ```
 
 `dev/shader_spec.effect` is the reference for the color pipeline; the Lua LUT exporter mirrors its non-spatial stages exactly (checked against an independent Python port).
@@ -189,6 +198,8 @@ uv run python dev/effect_to_hlsl.py --from-lua lumetric_corrector.lua
 ## 📝 Changelog
 
 See [CHANGELOG.md](./CHANGELOG.md) for all versions.
+
+**3.0.1**: sliders changed after choosing a preset are no longer reset when the filter dialog is opened; no more crash when the Windows user name contains non-ASCII characters (thanks to @Ectorsi).
 
 **3.0.0 highlights**: all tone controls in the UI, working 3D LUTs (`.cube` and `.png`) on every platform, 47 presets that actually apply, film grain is back, look files, PNG LUT export, bilingual tooltips, faithful LUT export, many math and stability fixes.
 

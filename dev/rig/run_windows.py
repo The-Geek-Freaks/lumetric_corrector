@@ -18,7 +18,8 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOG_WORDS = ("[lua", "[python", "script", "shader", "effect", "error", "warning", "device_", "obs studio", "loaded scenes")
+LOG_WORDS = ("[lua", "[python", "script", "shader", "effect", "error", "warning", "device_", "obs studio", "loaded scenes",
+             "d3d11", "adapter 0")
 
 
 def write(path: str, text: str) -> None:

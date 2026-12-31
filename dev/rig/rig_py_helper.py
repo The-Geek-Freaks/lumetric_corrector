@@ -18,9 +18,12 @@ CMD, RESP = os.path.join(DIR, "pycmd.txt"), os.path.join(DIR, "pyresp.txt")
 def poll():
     if not os.path.exists(CMD):
         return
-    with open(CMD, encoding="utf-8") as fh:
-        parts = fh.readline().rstrip("\r\n").split("\t")
-    os.remove(CMD)
+    try:
+        with open(CMD, encoding="utf-8") as fh:
+            parts = fh.readline().rstrip("\r\n").split("\t")
+        os.remove(CMD)
+    except OSError:
+        return  # the check is still writing the file (Windows locks it); try again on the next tick
     ident = parts[0] if parts else "?"
     try:
         module = sys.modules[parts[1]]
